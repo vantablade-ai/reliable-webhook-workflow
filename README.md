@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/vantablade-ai/reliable-webhook-workflow/actions/workflows/ci.yml/badge.svg)
 
-A standalone Python 3.11 proof that accepts signed external events quickly, stores each event and its job durably, and processes work asynchronously with bounded retries and crash recovery.
+A standalone Python 3.11 implementation that accepts signed external events quickly, stores each event and its job durably, and processes work asynchronously with bounded retries and crash recovery.
 
 External systems retry deliveries, downstream services fail, and workers can stop mid-job. Doing downstream work inside the request risks slow acknowledgements, lost work, and duplicate effects. This repository demonstrates the reliability boundaries around that workflow using a synthetic order and fulfillment domain—no real payment provider or external service is involved.
 
@@ -71,7 +71,7 @@ The demo uses a temporary SQLite database, a synthetic local-only signing key, f
 
 ## Webhook authentication
 
-`POST /webhooks/orders` expects `X-Webhook-Signature` to contain the lowercase or uppercase hex HMAC-SHA256 digest of the exact raw body bytes. The configured `WEBHOOK_SECRET` is never persisted. This proof does not implement timestamp replay protection.
+`POST /webhooks/orders` expects `X-Webhook-Signature` to contain the lowercase or uppercase hex HMAC-SHA256 digest of the exact raw body bytes. The configured `WEBHOOK_SECRET` is never persisted. This implementation does not implement timestamp replay protection.
 
 ## Duplicate delivery and conflict semantics
 
@@ -97,11 +97,11 @@ Timeout, HTTP 429 and HTTP 500/502/503/504 are retryable. Permanent downstream r
 - `GET /health`
 - `make run`, `make worker`, `make recover`, `make test`, `make check`
 
-Worker concurrency is bounded by how many worker invocations are run; the sample processes one job at a time. SQLite keeps the proof reproducible and is not presented as a high-throughput distributed queue.
+Worker concurrency is bounded by how many worker invocations are run; the sample processes one job at a time. SQLite keeps the implementation reproducible and is not presented as a high-throughput distributed queue.
 
 ## Engineering decisions and limitations
 
-This proof demonstrates duplicate-safe intake, one logical job per provider event, atomic active claims under SQLite, and recoverable at-least-once worker execution. It does **not** claim exactly-once processing. If a worker dies after an external side effect succeeds but before local success is committed, work may be delivered again. Production downstream effects must support their own idempotency. No throughput benchmark is claimed.
+This implementation demonstrates duplicate-safe intake, one logical job per provider event, atomic active claims under SQLite, and recoverable at-least-once worker execution. It does **not** claim exactly-once processing. If a worker dies after an external side effect succeeds but before local success is committed, work may be delivered again. Production downstream effects must support their own idempotency. No throughput benchmark is claimed.
 
 ## Repository structure
 
