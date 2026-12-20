@@ -10,4 +10,4 @@ The attempt row is opened before calling downstream. A normal result closes it w
 
 HTTP 429, 5xx and timeout outcomes are retryable. Explicit permanent rejection is terminal. Retryable failures stop at the configured attempt budget. Delay is `min(base × 2^(attempt−1), cap) + bounded_jitter`; tests inject fixed jitter and a manually advanced clock.
 
-The receiver has no downstream dependency, and its response follows durable persistence. Worker concurrency is bounded by the number of worker processes/operators started; the sample CLI processes one job. SQLite is chosen for local portability and transaction semantics, not horizontal throughput. This proof makes no exactly-once claim: downstream side effects need their own idempotency key in production.
+The receiver has no downstream dependency, and its response follows durable persistence. Worker concurrency is bounded by the number of worker processes/operators started; the sample CLI processes one job. SQLite is chosen for local portability and transaction semantics, not horizontal throughput. This implementation makes no exactly-once claim: downstream side effects need their own idempotency key in production.
